@@ -1,62 +1,53 @@
-# MP108 findings --- fill in every value, keep every key.
-# The marking tool reads this file. Write null only where the comment says so.
-# Use the exact column names and group values from your data files.
-
-group_id: "G179"          # your group id, e.g. "G042"
-problem_id: "MP108"
-
+group_id: G179
+problem_id: MP108
 data_issues:
-  # For each of the 7 kinds: present: true or false.
-  # If present is false, leave the other values as null.
   leaking_column:
     present: false
-    column: null           # the column that must not be used as a feature
+    column: null
   unit_mixup:
     present: true
-    column: "distance_to_hospital_km"           # the column recorded in a different unit
-    group_value: "Old Town"      # the value of locality whose rows are affected
-    factor: 1000           # wrong value = right value x factor
+    column: distance_to_hospital_km
+    group_value: Old Town
+    factor: 1000
   sentinel_value:
     present: true
-    column: "nearby_clinics"
-    value: 9999            # the special number typed instead of a blank
-    count: 60            # how many rows have it
+    column: nearby_clinics
+    value: 9999
+    count: 60
   duplicate_rows:
     present: true
-    count: 26            # number of EXTRA copies (rows you would delete)
+    count: 26
   stuck_sensor:
     present: true
-    column: "flu_cases_reported"
-    start_date: "2026-03-15"       # first date with the stuck value, YYYY-MM-DD
-    end_date: "2026-04-04"         # last date with the stuck value, YYYY-MM-DD
+    column: flu_cases_reported
+    start_date: '2026-03-15'
+    end_date: '2026-04-04'
   target_typos:
     present: false
-    count: null            # rows whose target was typed 10 times too big
+    count: null
   spelling_variants:
     present: false
     column: null
-    true_levels: null      # how many real categories there are after cleaning
-
+    true_levels: null
 tracking:
-  experiment_name: null
-  best_run_id: null        # the MLflow run id of your v1 model
-  registered_model_name: null
-  champion_version: null
-
+  experiment_name: mp108_pharmacy_sales
+  best_run_id: 9d3e35b78a25402393eee6f15426af19
+  registered_model_name: mp108-sales-predictor
+  champion_version: 2
 monitoring:
-  psi:                     # cleaned train.csv vs later.csv, 10 bins
-    flu_cases_reported: null
-    temp_c: null
-    nearby_clinics: null
-    discount_pct: null
-    stock_lines: null
-    distance_to_hospital_km: null
-  most_drifted_feature: null
-  mae_by_group:            # v1 on later.csv, per value of locality
-    'Old Town': null
-    'New Town': null
-    'Cantonment': null
-  worst_served_group: null
-  mae_v1_on_check: null    # v1 on the last 30% of later.csv (by date)
-  mae_v2_on_check: null    # v2 on the same rows
-  decision: null           # promote or keep
+  psi:
+    flu_cases_reported: 0.1235
+    temp_c: 0.0478
+    nearby_clinics: 0.0714
+    discount_pct: 0.0372
+    stock_lines: 4.4781
+    distance_to_hospital_km: 0.0407
+  most_drifted_feature: stock_lines
+  mae_by_group:
+    Cantonment: 41.6596
+    New Town: 215.005
+    Old Town: 41.6545
+  worst_served_group: New Town
+  mae_v1_on_check: 120.6637
+  mae_v2_on_check: 72.5492
+  decision: promote

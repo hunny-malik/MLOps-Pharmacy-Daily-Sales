@@ -106,7 +106,33 @@ dvc pull
 python -m src.mp108.data_checks
 ```
 
-### 4. Run Pytest Tests
+### 5. Run Model Training (MLflow Tracking & Registry)
 ```bash
-pytest
+python -m src.mp108.train
+python -m src.mp108.registry --run-id <run_id> --alias champion --export-joblib models/model.joblib
+```
+
+### 6. Run Drift Monitoring, Retraining & Holdout Predictions
+```bash
+python -m src.mp108.monitoring
+```
+This performs:
+- PSI drift computation between `train.csv` and `later.csv` for each numeric feature.
+- Locality group-wise MAE evaluation of champion v1.
+- Splitting `later.csv` (70% train / 30% check), retraining model v2, evaluating promotion criteria (>= 15% reduction in MAE).
+- Promoting v2 to `@champion` alias in `mlflow.db` and updating `models/model.joblib`.
+- Generating `predictions/holdout_predictions.csv` for `holdout_features.csv`.
+- Updating `findings.yaml` and `reports/findings.yaml`.
+
+### 7. Run FastAPI Service Locally
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+- Health Check: `GET http://localhost:8000/health`
+- Predict: `POST http://localhost:8000/predict`
+
+### 8. Build Docker Container
+```bash
+docker build -t mp108-api:1.0 .
+docker run -p 8000:8000 mp108-api:1.0
 ```
